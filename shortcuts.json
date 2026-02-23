@@ -1,0 +1,19 @@
+{
+    "shortcuts": [
+        {
+            "label": "App 1",
+            "path": "F:\\DESKTOP\\JEUX\\",
+            "icon": "sakura"
+        },
+        {
+            "label": "App 2",
+            "path": "C:\\Program Files\\Example\\app2.exe",
+            "icon": "lotus"
+        },
+        {
+            "label": "App 3",
+            "path": "C:\\Program Files\\Example\\app3.exe",
+            "icon": "daisy"
+        }
+    ]
+}

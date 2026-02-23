@@ -1,0 +1,272 @@
+{
+  "description": "Live Animated Wallpaper",
+  "file": "index.html",
+  "general": {
+    "supportsaudioprocessing": true,
+    "properties": {
+      "blurlevel": {
+        "text": "Blur Level",
+        "type": "slider",
+        "value": 5,
+        "min": 0,
+        "max": 30,
+        "order": 1
+      },
+      "wobbleintensity": {
+        "text": "Wobble Intensity",
+        "type": "slider",
+        "value": 3,
+        "min": 0,
+        "max": 20,
+        "order": 2
+      },
+      "visualizerenabled": {
+        "text": "Enable Visualizer",
+        "type": "bool",
+        "value": true,
+        "order": 10
+      },
+      "visualizerblur": {
+        "text": "Visualizer Blur Quality",
+        "type": "combo",
+        "options": [
+          {
+            "label": "High Quality",
+            "value": "high"
+          },
+          {
+            "label": "Low Quality",
+            "value": "low"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "value": "off",
+        "order": 11
+      },
+      "visualizercolor": {
+        "text": "Visualizer Color",
+        "type": "color",
+        "value": "1 1 1",
+        "order": 12
+      },
+      "visualizersize": {
+        "text": "Visualizer Size",
+        "type": "slider",
+        "value": 200,
+        "min": 50,
+        "max": 500,
+        "order": 12
+      },
+      "visualizeropacity": {
+        "text": "Visualizer Opacity",
+        "type": "slider",
+        "value": 80,
+        "min": 0,
+        "max": 100,
+        "order": 13
+      },
+      "showtext": {
+        "text": "Show Text Overlay",
+        "type": "bool",
+        "value": true,
+        "order": 20
+      },
+      "overlaytext": {
+        "text": "Overlay Text",
+        "type": "textinput",
+        "value": "Your Text",
+        "order": 21
+      },
+      "textcolor": {
+        "text": "Text Color",
+        "type": "color",
+        "value": "1 1 1",
+        "order": 22
+      },
+      "textsize": {
+        "text": "Text Size",
+        "type": "slider",
+        "value": 72,
+        "min": 12,
+        "max": 200,
+        "order": 23
+      },
+      "textopacity": {
+        "text": "Text Opacity",
+        "type": "slider",
+        "value": 60,
+        "min": 0,
+        "max": 100,
+        "order": 24
+      },
+      "textuppercase": {
+        "text": "Uppercase Text",
+        "type": "bool",
+        "value": false,
+        "order": 25
+      },
+      "timemode": {
+        "text": "Display Mode",
+        "type": "combo",
+        "options": [
+          {
+            "label": "Text Only",
+            "value": "text"
+          },
+          {
+            "label": "Clock Only",
+            "value": "clock"
+          },
+          {
+            "label": "Alternating",
+            "value": "alt"
+          }
+        ],
+        "value": "text",
+        "order": 26
+      },
+      "showtimerarc": {
+        "text": "Show Seconds Arc (Clock)",
+        "type": "bool",
+        "value": false,
+        "order": 27
+      },
+      "particlesenabled": {
+        "text": "Enable Particles",
+        "type": "bool",
+        "value": true,
+        "order": 30
+      },
+      "particlecolor": {
+        "text": "Particle Color",
+        "type": "color",
+        "value": "1 1 1",
+        "order": 31
+      },
+      "plexusenabled": {
+        "text": "Enable Plexus",
+        "type": "bool",
+        "value": false,
+        "order": 32
+      },
+      "flowerenabled": {
+        "text": "Enable Mouse Flower",
+        "type": "bool",
+        "value": true,
+        "order": 33
+      },
+      "flowerblur": {
+        "text": "Flower Blur Target",
+        "type": "combo",
+        "options": [
+          {
+            "label": "High Quality",
+            "value": "high"
+          },
+          {
+            "label": "Low Quality",
+            "value": "low"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "value": "off",
+        "order": 34
+      },
+      "flowersize": {
+        "text": "Flower Size",
+        "type": "slider",
+        "value": 100,
+        "min": 10,
+        "max": 300,
+        "order": 34
+      },
+      "flowercolor": {
+        "text": "Flower Color",
+        "type": "color",
+        "value": "1 0.71 0.75",
+        "order": 35
+      },
+      "flowercenter": {
+        "text": "Flower Center Mode",
+        "type": "bool",
+        "value": false,
+        "order": 36
+      },
+      "flowermorph": {
+        "text": "Flower Morphing",
+        "type": "bool",
+        "value": false,
+        "order": 37
+      },
+      "flowerreact": {
+        "text": "Flower Reaction",
+        "type": "combo",
+        "options": [
+          {
+            "label": "None",
+            "value": "none"
+          },
+          {
+            "label": "Clicks",
+            "value": "clicks"
+          },
+          {
+            "label": "Audio",
+            "value": "audio"
+          }
+        ],
+        "value": "none",
+        "order": 38
+      },
+      "shortcutsenabled": {
+        "text": "Enable Shortcuts",
+        "type": "bool",
+        "value": true,
+        "order": 40
+      },
+      "shortcutcolor": {
+        "text": "Shortcut Color",
+        "type": "color",
+        "value": "1 1 1",
+        "order": 41
+      },
+      "shortcutopacity": {
+        "text": "Shortcut Opacity",
+        "type": "slider",
+        "value": 30,
+        "min": 0,
+        "max": 100,
+        "order": 42
+      },
+      "sysinfoenabled": {
+        "text": "Enable System Info",
+        "type": "bool",
+        "value": false,
+        "order": 50
+      },
+      "sysinfoscale": {
+        "text": "System Info Scale",
+        "type": "slider",
+        "value": 100,
+        "min": 50,
+        "max": 200,
+        "order": 51
+      },
+      "clickripple": {
+        "text": "Click Blur Ripple",
+        "type": "bool",
+        "value": false,
+        "order": 60
+      }
+    }
+  },
+  "title": "Live Animated Wallpaper",
+  "type": "web",
+  "version": 1
+}

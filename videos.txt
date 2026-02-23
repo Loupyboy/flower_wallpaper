@@ -1,0 +1,10 @@
+# Video Schedule Configuration
+# Format: HH:MM,video_path
+# Examples of 4 video files for specific times of the day:
+# 06:00,assets/morning.mp4
+# 12:00,assets/day.mp4
+# 18:00,assets/evening.mp4
+# 22:00,assets/night.mp4
+00:00,assets/night.mp4
+03:00,assets/day.mp4
+22:00,assets/night.mp4

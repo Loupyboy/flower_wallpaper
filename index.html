@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live Animated Wallpaper</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+  <!-- Video Background -->
+  <video id="bgVideo" autoplay loop muted playsinline></video>
+
+  <!-- Audio Visualizer Canvas -->
+  <canvas id="visualizerCanvas"></canvas>
+
+  <!-- Text Overlay -->
+  <div id="textOverlay">
+    <!-- Circular Seconds Timer Arc -->
+    <svg id="timerArcSvg" width="300" height="300" viewBox="0 0 100 100"
+      style="position:absolute; pointer-events:none; display:none; z-index:-1; transition: opacity 0.5s;">
+      <!-- Background Circle -->
+      <circle cx="50" cy="50" r="45" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="2" />
+      <!-- Progress Arc (as a rotated circle for easy math) -->
+      <circle id="timerArcPath" cx="50" cy="50" r="45" fill="none" stroke="var(--text-color, #ffffff)" stroke-width="4"
+        stroke-linecap="round" transform="rotate(-90 50 50)"
+        style="transition: stroke 0.3s, opacity 0.3s; opacity: var(--text-opacity, 0.6);" />
+    </svg>
+    <span id="textContent"></span>
+  </div>
+
+  <!-- Particle Canvas -->
+  <canvas id="particleCanvas"></canvas>
+
+  <!-- Shortcut Icons (top-left) -->
+  <div id="shortcutsContainer">
+    <button class="shortcut-btn" data-index="0" title="App 1">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+        <path d="M12 2c1.5 2 2 4 2 6s-1 3-2 4c-1-1-2-2-2-4s.5-4 2-6z" />
+        <path d="M12 12c2 1 4 1 6 0-1 2-3 3-4 4 0 0-1.5-.5-2-1.5-.5 1-2 1.5-2 1.5-1-1-3-2-4-4 2 1 4 1 6 0z" />
+        <path d="M12 15c0 2-.5 4-1 5h2c-.5-1-1-3-1-5z" />
+        <path d="M9 20c-.5.5-1.5 1-2 1M15 20c.5.5 1.5 1 2 1" />
+      </svg>
+    </button>
+    <button class="shortcut-btn" data-index="1" title="App 2">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+        <ellipse cx="12" cy="11" rx="3" ry="2" />
+        <path d="M12 9c0-1 .5-2 1.5-2.5S15 6 15 5c-1-.5-2-1-3-1s-2 .5-3 1c0 1 .5 1.5 1.5 2S12 8 12 9z" />
+        <path d="M9 11c-1 0-2 .5-2.5 1.5S6 14 5 14c.5 1 1 2 2 2.5s2 0 2.5-.5c.5.5 1 1.5 2 1.5" />
+        <path d="M15 11c1 0 2 .5 2.5 1.5S18 14 19 14c-.5 1-1 2-2 2.5s-2 0-2.5-.5c-.5.5-1 1.5-2 1.5" />
+        <path d="M12 13v5M10 18l2 2 2-2" />
+      </svg>
+    </button>
+    <button class="shortcut-btn" data-index="2" title="App 3">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+        <circle cx="12" cy="10" r="2" />
+        <path d="M12 8c.5-1.5 2-3 3-3s1.5 1 1 2-2 2-3 2" />
+        <path d="M12 8c-.5-1.5-2-3-3-3s-1.5 1-1 2 2 2 3 2" />
+        <path d="M14 10c1.5.5 3 1 3.5 2s0 2-1 2-2.5-1-3-2" />
+        <path d="M10 10c-1.5.5-3 1-3.5 2s0 2 1 2 2.5-1 3-2" />
+        <path d="M13 12c1 1.5 1.5 3 1 4s-1.5.5-2 0-.5-2.5 0-3.5" />
+        <path d="M11 12c-1 1.5-1.5 3-1 4s1.5.5 2 0 .5-2.5 0-3.5" />
+        <path d="M12 16v4" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- System Info (bottom-left) -->
+  <pre id="systemInfo" style="display:none"></pre>
+
+  <!-- Settings Toggle Button -->
+  <button id="settingsToggle" aria-label="Open Settings">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+      stroke-linejoin="round">
+      <circle cx="12" cy="12" r="3" />
+      <path
+        d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+    </svg>
+  </button>
+
+  <!-- Settings Panel -->
+  <div id="settingsPanel" class="closed">
+    <div class="settings-header">
+      <h2>Settings</h2>
+      <button id="settingsClose" aria-label="Close Settings">&times;</button>
+    </div>
+    <div class="settings-body">
+
+      <!-- Background Section -->
+      <div class="settings-section">
+        <h3>Background</h3>
+        <div class="setting-row">
+          <label for="clickRippleToggle">Click Ripple Blur</label>
+          <label class="toggle-switch">
+            <input type="checkbox" id="rippleToggle">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="setting-row">
+          <label for="rippleStrength">Ripple Strength</label>
+          <input type="range" id="rippleStrength" min="1" max="100" value="50" step="1">
+          <span class="setting-value" id="rippleStrengthValue">50%</span>
+        </div>
+        <div class="setting-row">
+          <label for="blurSlider">Blur Level</label>
+          <input type="range" id="blurSlider" min="0" max="30" value="5" step="1">
+          <span class="setting-value" id="blurValue">5</span>
+        </div>
+        <div class="setting-row">
+          <label for="wobbleSlider">Wobble Intensity</label>
+          <input type="range" id="wobbleSlider" min="0" max="20" value="3" step="1">
+          <span class="setting-value" id="wobbleValue">3</span>
+        </div>
+      </div>
+
+      <!-- Visualizer Section -->
+      <div class="settings-section">
+        <h3>Visualizer</h3>
+        <div class="setting-row">
+          <label for="vizToggle">Enabled</label>
+          <label class="toggle-switch">
+            <input type="checkbox" id="vizToggle" checked>
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="setting-row">
+          <label>Blur Quality</label>
+          <div class="segmented-control" id="vizBlur">
+            <button class="seg-btn" data-value="off">Off</button>
+            <button class="seg-btn" data-value="low">Low</button>
+            <button class="seg-btn active" data-value="high">High</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <label>Audio Source</label>
+          <button class="vk-key wide" id="audioCapBtn">🎤 Capture</button>
+        </div>
+        <div class="setting-row">
+          <label for="vizColor">Color</label>
+          <input type="color" id="vizColor" value="#ffffff">
+        </div>
+        <div class="setting-row">
+          <label for="vizSize">Size</label>
+          <input type="range" id="vizSize" min="50" max="500" value="200" step="5">
+          <span class="setting-value" id="vizSizeValue">200</span>
+        </div>
+        <div class="setting-row">
+          <label for="vizOpacity">Opacity</label>
+          <input type="range" id="vizOpacity" min="0" max="100" value="80" step="1">
+          <span class="setting-value" id="vizOpacityValue">80%</span>
+        </div>
+      </div>
+
+      <!-- Text Section -->
+      <div class="settings-section">
+        <h3>Text Overlay</h3>
+        <div class="setting-row">
+          <label for="textToggle">Enabled</label>
+          <label class="toggle-switch">
+            <input type="checkbox" id="textToggle" checked>
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="setting-row">
+          <label>Display</label>
+          <div class="segmented-control" id="timeModeSelect">
+            <button class="seg-btn active" data-value="text">Text</button>
+            <button class="seg-btn" data-value="clock">Clock</button>
+            <button class="seg-btn" data-value="alt">Alt</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <label for="timerArcToggle">Seconds Arc</label>
+          <label class="toggle-switch">
+            <input type="checkbox" id="timerArcToggle">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="setting-row">
+          <label>Style</label>
+          <div class="style-buttons">
+            <button class="style-btn" id="boldBtn" title="Bold"><b>B</b></button>
+            <button class="style-btn" id="italicBtn" title="Italic"><i>I</i></button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <label for="upperCaseToggle">Uppercase</label>
+          <label class="toggle-switch">
+            <input type="checkbox" id="upperCaseToggle">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="setting-row">
+          <label for="textDisplay">Text</label>
+          <input type="text" id="textInput" value="" placeholder="Type below..." readonly>
+        </div>
+        <!-- Virtual Keyboard -->
+        <div class="virtual-keyboard" id="virtualKeyboard">
+          <div class="vk-row">
+            <button class="vk-key" data-key="1">1</button>
+            <button class="vk-key" data-key="2">2</button>
+            <button class="vk-key" data-key="3">3</button>
+            <button class="vk-key" data-key="4">4</button>
+            <button class="vk-key" data-key="5">5</button>
+            <button class="vk-key" data-key="6">6</button>
+            <button class="vk-key" data-key="7">7</button>
+            <button class="vk-key" data-key="8">8</button>
+            <button class="vk-key" data-key="9">9</button>
+            <button class="vk-key" data-key="0">0</button>
+          </div>
+          <div class="vk-row">
+            <button class="vk-key" data-key="Q">Q</button>
+            <button class="vk-key" data-key="W">W</button>
+            <button class="vk-key" data-key="E">E</button>
+            <button class="vk-key" data-key="R">R</button>
+            <button class="vk-key" data-key="T">T</button>
+            <button class="vk-key" data-key="Y">Y</button>
+            <button class="vk-key" data-key="U">U</button>
+            <button class="vk-key" data-key="I">I</button>
+            <button class="vk-key" data-key="O">O</button>
+            <button class="vk-key" data-key="P">P</button>
+          </div>
+          <div class="vk-row">
+            <button class="vk-key" data-key="A">A</button>
+            <button class="vk-key" data-key="S">S</button>
+            <button class="vk-key" data-key="D">D</button>
+            <button class="vk-key" data-key="F">F</button>
+            <button class="vk-key" data-key="G">G</button>
+            <button class="vk-key" data-key="H">H</button>
+            <button class="vk-key" data-key="J">J</button>
+            <button class="vk-key" data-key="K">K</button>
+            <button class="vk-key" data-key="L">L</button>
+          </div>
+          <div class="vk-row">
+            <button class="vk-key" data-key="Z">Z</button>
+            <button class="vk-key" data-key="X">X</button>
+            <button class="vk-key" data-key="C">C</button>
+            <button class="vk-key" data-key="V">V</button>
+            <button class="vk-key" data-key="B">B</button>
+            <button class="vk-key" data-key="N">N</button>
+            <button class="vk-key" data-key="M">M</button>
+            <button class="vk-key wide" data-action="backspace">⌫</button>
+          </div>
+          <div class="vk-row">
+            <button class="vk-key wide" data-action="clear">CLR</button>
+            <button class="vk-key space" data-key=" ">Space</button>
+            <button class="vk-key" data-key=".">.</button>
+            <button class="vk-key" data-key="!">!</button>
+            <button class="vk-key" data-key="?">?</button>
+          </div>
+        </div>
+        <div class="setting-row" style="margin-top:10px">
+          <label for="textColorPicker">Color</label>
+          <input type="color" id="textColorPicker" value="#ffffff">
+        </div>
+        <div class="setting-row">
+          <label for="textSizeSlider">Size</label>
+          <input type="range" id="textSizeSlider" min="12" max="200" value="72" step="1">
+          <span class="setting-value" id="textSizeValue">72</span>
+        </div>
+        <div class="setting-row">
+          <label for="textOpacitySlider">Opacity</label>
+          <input type="range" id="textOpacitySlider" min="0" max="100" value="60" step="1">
+          <span class="setting-value" id="textOpacityValue">60%</span>
+        </div>
+      </div>
+
+      <!-- Particles Section -->
+      <div class="settings-section">
+        <h3>Particles</h3>
+        <div class="setting-row">
+          <label for="particleToggle">Mouse Trail</label>
+          <label class="toggle-switch">
+            <input type="checkbox" id="particleToggle" checked>
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="setting-row">
+          <label for="particleColorPicker">Color</label>
+          <input type="color" id="particleColorPicker" value="#ffffff">
+        </div>
+        <div class="setting-row">
+          <label for="plexusToggle">Plexus Effect</label>
+          <label class="toggle-switch">
+            <input type="checkbox" id="plexusToggle">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="setting-row">
+          <label for="petalToggle">Falling Petals</label>
+          <label class="toggle-switch">
+            <input type="checkbox" id="petalToggle" checked>
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="setting-row">
+          <label for="flowerToggle">Mouse Flower</label>
+          <label class="toggle-switch">
+            <input type="checkbox" id="flowerToggle" checked>
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="setting-row">
+          <label>Blur Quality</label>
+          <div class="segmented-control" id="flowerBlur">
+            <button class="seg-btn active" data-value="off">Off</button>
+            <button class="seg-btn" data-value="low">Low</button>
+            <button class="seg-btn" data-value="high">High</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <label for="flowerColor">Flower Color</label>
+          <div class="color-picker-wrap">
+            <input type="color" id="flowerColor" value="#ffb6c1">
+          </div>
+        </div>
+        <div class="setting-row">
+          <label for="flowerSize">Flower Size</label>
+          <input type="range" id="flowerSize" min="10" max="300" value="100" step="1">
+          <span class="setting-value" id="flowerSizeValue">100%</span>
+        </div>
+        <div class="setting-row">
+          <label for="flowerCenter">Center Mode</label>
+          <label class="toggle-switch">
+            <input type="checkbox" id="flowerCenter">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="setting-row">
+          <label for="flowerMorph">Morphing</label>
+          <label class="toggle-switch">
+            <input type="checkbox" id="flowerMorph">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="setting-row">
+          <label>Reaction</label>
+          <div class="segmented-control" id="flowerReact">
+            <button class="seg-btn active" data-value="none">None</button>
+            <button class="seg-btn" data-value="clicks">Clicks</button>
+            <button class="seg-btn" data-value="audio">Audio</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Shortcuts Section -->
+      <div class="settings-section">
+        <h3>Shortcuts</h3>
+        <div class="setting-row">
+          <label for="shortcutToggle">Enabled</label>
+          <label class="toggle-switch">
+            <input type="checkbox" id="shortcutToggle" checked>
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="setting-row">
+          <label class="si-dim">Edit shortcuts.json</label>
+        </div>
+        <div class="setting-row">
+          <label for="shortcutColor">Color</label>
+          <input type="color" id="shortcutColor" value="#ffffff">
+        </div>
+        <div class="setting-row">
+          <label for="shortcutOpacity">Opacity</label>
+          <input type="range" id="shortcutOpacity" min="0" max="100" value="30" step="1">
+          <span class="setting-value" id="shortcutOpacityValue">30%</span>
+        </div>
+      </div>
+
+      <!-- System Info Section -->
+      <div class="settings-section">
+        <h3>System Info</h3>
+        <div class="setting-row">
+          <label for="sysInfoToggle">Enabled</label>
+          <label class="toggle-switch">
+            <input type="checkbox" id="sysInfoToggle">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="setting-row">
+          <label for="sysInfoScale">Scale</label>
+          <input type="range" id="sysInfoScale" min="50" max="200" value="100" step="5">
+          <span class="setting-value" id="sysInfoScaleValue">100%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/background.js"></script>
+  <script src="js/visualizer.js"></script>
+  <script src="js/particles.js"></script>
+  <script src="js/petals.js"></script>
+  <script src="js/flower.js"></script>
+  <script src="js/text-overlay.js"></script>
+  <script src="js/system-info.js"></script>
+  <script src="js/audio-capture.js"></script>
+  <script src="js/main.js"></script>
+</body>
+
+</html>
